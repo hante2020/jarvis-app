@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#060912">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>J.A.R.V.I.S.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#060912;
+    --panel:#0d1726;
+    --panel-edge:#16263c;
+    --cyan:#3ddbd9;
+    --cyan-dim:#1d6e6c;
+    --gold:#f0a23a;
+    --gold-dim:#7a521e;
+    --text:#e8f1f5;
+    --text-dim:#5b7184;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(circle at 50% -10%, #0e1c30 0%, var(--bg) 55%) ;
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── HEADER ───────────────────────────────────────── */
+  header{
+    padding:18px 20px 10px;
+    text-align:center;
+    flex-shrink:0;
+  }
+  header h1{
+    font-family:'Orbitron',sans-serif;
+    font-weight:700;
+    font-size:22px;
+    letter-spacing:6px;
+    margin:0;
+    color:var(--cyan);
+    text-shadow:0 0 18px rgba(61,219,217,0.45);
+  }
+  header .status{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:2px;
+    color:var(--text-dim);
+    margin-top:4px;
+    text-transform:uppercase;
+    transition:color .3s;
+  }
+  header .status.active{ color:var(--gold); }
+
+  /* ── ARC REACTOR (núcleo / botão de voz) ─────────────── */
+  .core-wrap{
+    display:flex;
+    justify-content:center;
+    padding:6px 0 14px;
+    flex-shrink:0;
+  }
+  .core{
+    position:relative;
+    width:104px;
+    height:104px;
+    cursor:pointer;
+    border:none;
+    background:transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .core svg{
+    width:100%;
+    height:100%;
+    display:block;
+  }
+  .ring{
+    fill:none;
+    stroke:var(--cyan-dim);
+    stroke-width:2;
+    transition:stroke 0.4s;
+  }
+  .ring-outer{ transform-origin:52px 52px; animation:spin 18s linear infinite; }
+  .ring-mid{ transform-origin:52px 52px; animation:spin 12s linear infinite reverse; }
+  .core-center{
+    fill:var(--bg);
+    stroke:var(--cyan);
+    stroke-width:2;
+    filter:drop-shadow(0 0 10px rgba(61,219,217,0.6));
+    transition:stroke .4s, filter .4s;
+  }
+  .core-glow{
+    fill:var(--cyan);
+    opacity:.55;
+    animation:pulse 2.6s ease-in-out infinite;
+    transition:fill .4s;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  @keyframes pulse{
+    0%,100%{ opacity:.35; r:18; }
+    50%{ opacity:.7; r:23; }
+  }
+  /* estados */
+  .core.listening .core-center{ stroke:var(--gold); filter:drop-shadow(0 0 14px rgba(240,162,58,0.75)); }
+  .core.listening .core-glow{ fill:var(--gold); animation-duration:1s; }
+  .core.listening .ring{ stroke:var(--gold-dim); }
+  .core.listening .ring-outer{ animation-duration:3s; }
+  .core.listening .ring-mid{ animation-duration:2s; }
+
+  .core.thinking .ring-outer{ animation-duration:1.4s; stroke:var(--cyan); }
+  .core.thinking .ring-mid{ animation-duration:1s; stroke:var(--cyan); }
+  .core.thinking .core-glow{ animation-duration:.8s; }
+
+  .core.speaking .core-center{ filter:drop-shadow(0 0 18px rgba(61,219,217,0.9)); }
+  .core.speaking .core-glow{ animation-duration:.6s; opacity:.8; }
+
+  /* ── CHAT ─────────────────────────────────────────── */
+  main{
+    flex:1;
+    overflow-y:auto;
+    padding:6px 16px 12px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    scroll-behavior:smooth;
+  }
+  .msg{
+    max-width:84%;
+    padding:10px 14px;
+    border-radius:4px;
+    font-size:14.5px;
+    line-height:1.45;
+    background:var(--panel);
+    border-left:2px solid var(--panel-edge);
+    animation:fadeIn .25s ease-out;
+  }
+  @keyframes fadeIn{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:translateY(0); } }
+  .msg.user{
+    align-self:flex-end;
+    border-left:none;
+    border-right:2px solid var(--gold-dim);
+    color:var(--text);
+    background:#15110a;
+  }
+  .msg.jarvis{
+    align-self:flex-start;
+    border-left:2px solid var(--cyan-dim);
+  }
+  .msg .label{
+    display:block;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--text-dim);
+    margin-bottom:4px;
+  }
+  .msg.jarvis .label{ color:var(--cyan-dim); }
+  .msg.user .label{ color:var(--gold-dim); }
+  .msg a.action-link{
+    display:inline-block;
+    margin-top:8px;
+    padding:7px 14px;
+    border:1px solid var(--cyan-dim);
+    border-radius:3px;
+    color:var(--cyan);
+    text-decoration:none;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    transition:background .2s, color .2s;
+  }
+  .msg.jarvis a.action-link:hover{ background:var(--cyan); color:var(--bg); }
+
+  /* ── INPUT BAR ────────────────────────────────────── */
+  footer{
+    flex-shrink:0;
+    padding:10px 14px calc(14px + env(safe-area-inset-bottom));
+    border-top:1px solid var(--panel-edge);
+    background:var(--panel);
+  }
+  .input-row{
+    display:flex;
+    gap:8px;
+  }
+  .input-row input{
+    flex:1;
+    background:#0a121f;
+    border:1px solid var(--panel-edge);
+    border-radius:4px;
+    padding:11px 14px;
+    color:var(--text);
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    outline:none;
+  }
+  .input-row input:focus{ border-color:var(--cyan-dim); }
+  .input-row button{
+    background:transparent;
+    border:1px solid var(--cyan-dim);
+    color:var(--cyan);
+    border-radius:4px;
+    padding:0 16px;
+    font-family:'Orbitron',sans-serif;
+    font-size:12px;
+    letter-spacing:2px;
+    cursor:pointer;
+    transition:background .2s, color .2s;
+  }
+  .input-row button:hover{ background:var(--cyan); color:var(--bg); }
+
+  /* ── CONFIG (URL da API) ──────────────────────────── */
+  .config{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    color:var(--text-dim);
+    text-align:center;
+    margin-top:8px;
+    letter-spacing:1px;
+  }
+  .config input{
+    background:transparent;
+    border:none;
+    border-bottom:1px dashed var(--panel-edge);
+    color:var(--text-dim);
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    text-align:center;
+    width:220px;
+    padding:2px;
+  }
+  .config input:focus{ outline:none; border-bottom-color:var(--cyan-dim); color:var(--cyan); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>J.A.R.V.I.S.</h1>
+  <div class="status" id="status">sistemas em espera</div>
+</header>
+
+<div class="core-wrap">
+  <button class="core" id="core" aria-label="Falar com o JARVIS">
+    <svg viewBox="0 0 104 104">
+      <circle class="ring ring-outer" cx="52" cy="52" r="48" stroke-dasharray="6 10"/>
+      <circle class="ring ring-mid" cx="52" cy="52" r="38" stroke-dasharray="3 8"/>
+      <circle class="core-glow" cx="52" cy="52" r="18"/>
+      <circle class="core-center" cx="52" cy="52" r="26"/>
+    </svg>
+  </button>
+</div>
+
+<main id="chat"></main>
+
+<footer>
+  <div class="input-row">
+    <input type="text" id="textInput" placeholder="Diga algo, Senhor..." autocomplete="off">
+    <button id="sendBtn">ENVIAR</button>
+  </div>
+  <div class="config">
+    API: <input type="text" id="apiUrl" placeholder="http://192.168.0.10:8000">
+  </div>
+</footer>
+
+<script>
+const chat      = document.getElementById('chat');
+const core      = document.getElementById('core');
+const statusEl  = document.getElementById('status');
+const textInput = document.getElementById('textInput');
+const sendBtn   = document.getElementById('sendBtn');
+const apiInput  = document.getElementById('apiUrl');
+
+// ── Configuração da URL da API (salva no navegador) ─────
+apiInput.value = localStorage.getItem('jarvis_api_url') || 'http://localhost:8000';
+apiInput.addEventListener('change', () => {
+  localStorage.setItem('jarvis_api_url', apiInput.value.trim());
+});
+
+function setStatus(text, active=false){
+  statusEl.textContent = text;
+  statusEl.classList.toggle('active', active);
+}
+
+function addMessage(text, who, link=null){
+  const div = document.createElement('div');
+  div.className = `msg ${who}`;
+  const label = document.createElement('span');
+  label.className = 'label';
+  label.textContent = who === 'jarvis' ? 'JARVIS' : 'VOCÊ';
+  div.appendChild(label);
+  div.appendChild(document.createTextNode(text));
+  if(link){
+    const a = document.createElement('a');
+    a.href = link;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.className = 'action-link';
+    a.textContent = 'Abrir ↗';
+    div.appendChild(document.createElement('br'));
+    div.appendChild(a);
+  }
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+// ── Síntese de voz (TTS do navegador, pt-BR) ────────────
+let vozPT = null;
+function carregarVoz(){
+  const vozes = speechSynthesis.getVoices();
+  vozPT = vozes.find(v => v.lang === 'pt-BR') || vozes.find(v => v.lang.startsWith('pt')) || null;
+}
+speechSynthesis.onvoiceschanged = carregarVoz;
+carregarVoz();
+
+function falar(texto){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(texto);
+  utt.lang = 'pt-BR';
+  if(vozPT) utt.voice = vozPT;
+  utt.rate = 1.05;
+  utt.onstart = () => { core.classList.add('speaking'); setStatus('falando', true); };
+  utt.onend = () => { core.classList.remove('speaking'); setStatus('sistemas em espera'); };
+  speechSynthesis.speak(utt);
+}
+
+// ── Envio de mensagens ──────────────────────────────────
+async function enviarMensagem(texto){
+  if(!texto.trim()) return;
+  addMessage(texto, 'user');
+  textInput.value = '';
+  core.classList.add('thinking');
+  setStatus('processando', true);
+
+  const apiUrl = (apiInput.value.trim() || 'http://localhost:8000').replace(/\/$/, '');
+
+  try{
+    const resp = await fetch(`${apiUrl}/api/chat`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({message: texto})
+    });
+    const data = await resp.json();
+    core.classList.remove('thinking');
+    addMessage(data.reply, 'jarvis', data.link || null);
+    falar(data.reply);
+  }catch(err){
+    core.classList.remove('thinking');
+    setStatus('sem conexão com o servidor');
+    addMessage('Não consegui me conectar ao servidor, Senhor. Verifique o endereço da API abaixo.', 'jarvis');
+    console.error(err);
+  }
+}
+
+sendBtn.addEventListener('click', () => enviarMensagem(textInput.value));
+textInput.addEventListener('keydown', e => { if(e.key === 'Enter') enviarMensagem(textInput.value); });
+
+// ── Reconhecimento de voz (Web Speech API) ──────────────
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let ouvindo = false;
+
+if(SpeechRecognition){
+  recognition = new SpeechRecognition();
+  recognition.lang = 'pt-BR';
+  recognition.continuous = false;
+  recognition.interimResults = false;
+
+  recognition.onstart = () => {
+    ouvindo = true;
+    core.classList.add('listening');
+    setStatus('ouvindo...', true);
+  };
+  recognition.onend = () => {
+    ouvindo = false;
+    core.classList.remove('listening');
+    if(statusEl.textContent === 'ouvindo...') setStatus('sistemas em espera');
+  };
+  recognition.onerror = (e) => {
+    ouvindo = false;
+    core.classList.remove('listening');
+    setStatus('não entendi, Senhor');
+    setTimeout(() => setStatus('sistemas em espera'), 1500);
+  };
+  recognition.onresult = (e) => {
+    const texto = e.results[0][0].transcript;
+    enviarMensagem(texto);
+  };
+} else {
+  setStatus('reconhecimento de voz indisponível neste navegador');
+}
+
+core.addEventListener('click', () => {
+  if(!recognition) return;
+  if(ouvindo){ recognition.stop(); return; }
+  speechSynthesis.cancel();
+  try{ recognition.start(); }catch(e){}
+});
+
+// ── Mensagem inicial ─────────────────────────────────────
+addMessage('Sistemas online. Toque no núcleo ou digite abaixo, Senhor.', 'jarvis');
+
+// ── PWA: registra o service worker ──────────────────────
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('service-worker.js').catch(console.error);
+}
+</script>
+</body>
+</html>
