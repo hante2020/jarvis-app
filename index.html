@@ -280,6 +280,13 @@ const textInput = document.getElementById('textInput');
 const sendBtn   = document.getElementById('sendBtn');
 const apiInput  = document.getElementById('apiUrl');
 
+// ── ID único do dispositivo (separa os dados de cada pessoa) ───
+let userId = localStorage.getItem('jarvis_user_id');
+if(!userId){
+  userId = (crypto.randomUUID ? crypto.randomUUID() : 'u-' + Date.now() + '-' + Math.random().toString(16).slice(2));
+  localStorage.setItem('jarvis_user_id', userId);
+}
+
 // ── Configuração da URL da API (salva no navegador) ─────
 apiInput.value = localStorage.getItem('jarvis_api_url') || 'http://localhost:8000';
 apiInput.addEventListener('change', () => {
@@ -349,7 +356,7 @@ async function enviarMensagem(texto){
     const resp = await fetch(`${apiUrl}/api/chat`, {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({message: texto})
+      body: JSON.stringify({message: texto, user_id: userId})
     });
     const data = await resp.json();
     core.classList.remove('thinking');
